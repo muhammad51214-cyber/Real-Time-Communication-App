@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Django
+*.log
+*.pot
+*.pyc
+*.pyo
+*.mo
+*.sqlite3
+/db.sqlite3
+/media/
+/staticfiles/
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Node/npm (if any)
+node_modules/
+
+# Coverage/test
+.coverage
+htmlcov/
+.pytest_cache/

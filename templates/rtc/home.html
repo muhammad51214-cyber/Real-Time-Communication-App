@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h1 class="h1">socioVideo-Call</h1>
+    <p class="sub">Start a premium blue/gray video room and share the link with a click. You can also join an existing call by pasting its link.</p>
+
+    {% if user.is_authenticated %}
+      <div style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem">
+        <a class="btn btn-primary" href="{% url 'rtc:start' %}">Start Video Call</a>
+        <span class="user">or</span>
+      </div>
+
+      <form method="post" id="joinForm" autocomplete="off">
+        {% csrf_token %}
+        <label for="join_url">Join by link or room ID</label>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:.5rem; margin-top:.4rem">
+          <input id="join_url" name="join_url" placeholder="Paste invite link like https://host/room/abc123/ or enter room id" />
+          <button class="btn btn-primary" type="submit">Join</button>
+        </div>
+      </form>
+      <script>
+        // Enhance join: accept full URL or plain slug
+        document.getElementById('joinForm').addEventListener('submit', function (e) {
+          const val = (document.getElementById('join_url').value || '').trim();
+          if (!val) return; // let server handle empty validation
+          try {
+            // If full URL, redirect immediately client-side for snappy UX
+            const u = new URL(val);
+            // If it already points to a /room/<slug>/ path, just go there
+            if (/\/room\/.+/.test(u.pathname)) { window.location.href = val; e.preventDefault(); }
+          } catch { /* not a URL -> server will handle as slug */ }
+        });
+      </script>
+    {% else %}
+      <div class="alert">Please <a class="link" href="/accounts/login/">log in</a> or <a class="link" href="/accounts/register/">register</a> to continue.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="card" style="margin-bottom:1rem">
+    <h1 class="h1" style="margin-bottom:.25rem">Room: {{ room }}</h1>
+    <p class="sub">Welcome, {{ username }}. Use the controls to start your camera, share screen, and collaborate.</p>
+    <div class="toolbar" style="margin-top:.5rem">
+      <input type="text" id="shareLink" readonly value="{{ request.scheme }}://{{ request.get_host }}/room/{{ room }}/" style="min-width:260px; flex:1" />
+      <button class="btn btn-primary" id="copyLink" type="button">Copy Invite Link</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button id="btnCam">Start Camera</button>
+    <button id="btnMic" disabled>Mute</button>
+    <button id="btnScreen" disabled>Share Screen</button>
+    <div class="sep" style="width:1px; height:30px; background:#1f2937"></div>
+    <select id="tool">
+      <option value="pencil">✏️ Pencil</option>
+      <option value="rect">▭ Rectangle</option>
+      <option value="text">✎ Text</option>
+      <option value="eraser">🩹 Eraser</option>
+    </select>
+    <input type="color" id="color" value="#3b82f6" />
+    <input type="range" id="width" min="1" max="24" value="3" />
+    <button id="btnWhiteboard">Whiteboard On</button>
+    <button id="btnClear" disabled>Clear</button>
+    <label>Send file <input type="file" id="fileInput" disabled></label>
+    <span id="status"></span>
+  </div>
+
+  <div class="grid" id="videos">
+    <video id="localVideo" autoplay playsinline muted></video>
+  </div>
+
+  <h3 style="margin-top:1rem">Whiteboard</h3>
+  <div style="position:relative; max-width:100%; overflow:auto">
+    <canvas id="board" width="1000" height="600"></canvas>
+    <canvas id="overlay" width="1000" height="600" style="position:absolute; left:0; top:0; pointer-events:none"></canvas>
+  </div>
+
+  <h3>Received Files</h3>
+  <ul id="files"></ul>
+</div>
+
+<script>
+  window.APP_CONFIG = {
+    room: "{{ room|escapejs }}",
+    username: "{{ username|escapejs }}"
+  };
+</script>
+<script src="/static/rtc.js"></script>
+<script>
+  // Copy share link helper
+  (function(){
+    const copyBtn = document.getElementById('copyLink');
+    const input = document.getElementById('shareLink');
+    if (copyBtn && input) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          input.select(); input.setSelectionRange(0, 99999);
+          await navigator.clipboard.writeText(input.value);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(()=> copyBtn.textContent = 'Copy Invite Link', 1200);
+        } catch {
+          // Fallback
+          document.execCommand && document.execCommand('copy');
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

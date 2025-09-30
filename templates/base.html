@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>socioVideo-Call</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="/" class="brand" aria-label="socioVideo-Call home">socioVideo-Call</a>
+    </div>
+    <div class="nav-center">
+      <a class="btn btn-primary btn-home" href="/">Home</a>
+    </div>
+    <div class="nav-right">
+      {% if user.is_authenticated %}
+        <span class="user">Hi, {{ user.username }}</span>
+        <a class="link" href="/accounts/logout/">Logout</a>
+      {% else %}
+        <a class="link" href="/accounts/login/">Login</a>
+        <span class="sep">·</span>
+        <a class="link" href="/accounts/register/">Register</a>
+      {% endif %}
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
